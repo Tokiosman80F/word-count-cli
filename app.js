@@ -1,5 +1,27 @@
 import fs from 'node:fs/promises'
 
+/*
+    Task
+    1. Character count
+    2. Show top 5 repeated word --top 
+        output : 
+        1. node (20)
+        2. js (15)
+        3. file (10)
+ 
+    3. Accept path or direct text
+    4.colored output
+    5.Read large file using streams
+    6. save the output to a file
+        node wc.js file.txt --save result.json
+
+    7. json output mode
+    8. Make it a real cli tool
+    9. add unit test
+
+*/
+
+
 const [,, filename,flag,value]=process.argv
 
 // help command
@@ -24,6 +46,8 @@ if(filename==='--help' || filename==='-h' || !filename){
 // Read and process file
 try{
     const content= await fs.readFile(filename,'utf-8')
+    // console.log("Content :",content.replace(/\s/g,"").length)    
+    
     const words = content.split(/[^a-zA-Z0-9]+/).filter(Boolean)
 
     // Build word count map
@@ -35,6 +59,8 @@ try{
 
     // Pre-calculate matrics
     const matrics={
+        char: content.length,
+        char_ns: content.replace(/s/g,"").length,
         totalWords: words.length,
         line:content.split('\n').length,
         sentences:content.split(/[.!?]+/).filter(Boolean).length
@@ -49,6 +75,12 @@ try{
         case '--total':
             console.log(`Total words : ${matrics.totalWords}`);
             break;
+        case "--chars":
+            console.log(`Total chars : ${matrics.char}`);
+            break;
+        case "--chars-ns":
+            console.log(`Total chars with no space:${matrics.char_ns}`);
+             break;       
         case '--count':
              if(!value){
                 console.error("Error: Provide a word to count");
