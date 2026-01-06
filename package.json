@@ -1,0 +1,27 @@
+{
+  "name": "word-counter-cli",
+  "version": "1.0.0",
+  "description": "",
+  "bin": {
+    "wordc":"./app.js"
+  },
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tokiosman80F/word-count-cli.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Tokiosman80F/word-count-cli/issues"
+  },
+  "homepage": "https://github.com/Tokiosman80F/word-count-cli#readme",
+  "dependencies": {
+    "chalk": "^5.6.2"
+  }
+}

@@ -1,16 +1,19 @@
+#!/usr/bin/env node
+
+import chalk from 'chalk';
 import fs from 'node:fs/promises'
 
 /*
     Task
-    1. Character count
-    2. Show top 5 repeated word --top 
+    1. Character count ✅
+    2. Show top 5 repeated word --top ✅
         output : 
         1. node (20)
         2. js (15)
         3. file (10)
  
     3. Accept path or direct text
-    4.colored output
+    4.colored output ✅
     5.Read large file using streams
     6. save the output to a file
         node wc.js file.txt --save result.json
@@ -25,22 +28,26 @@ import fs from 'node:fs/promises'
 const [,, filename,flag,value]=process.argv
 
 // help command
-if(filename==='--help' || filename==='-h' || !filename){
+if (filename === '--help' || filename === '-h' || !filename) {
     console.log(`
-        
-        Usage : node app.js <filename> [options]
+Usage: node app.js <filename> [options]
 
-        Options:
-            --total         Show total word count
-            --count <word>  Count occurenaces of a specific word
-            --line          Show line count
-            --sentence      Show sentence count
-            --help, -h      Show this help message
-        
-        `);
+Options:
+  --total              Show total word count
+  --chars              Show total character count
+  --chars-ns           Show character count without spaces
+  --lines               Show line count
+  --sentence          Show sentencecount
+  --count <word>       Count occurrences of a specific word
+  --top [N]            Show top N repeated words (default: 5)
+  --help, -h           Show this help message
 
-        process.exit(filename? 0 : 1);
-    
+Examples:
+  node app.js file.txt --total
+  node app.js file.txt --top 10
+  node app.js file.txt --count hello
+    `);
+    process.exit(filename ? 0 : 1);
 }
 
 // Read and process file
@@ -57,30 +64,64 @@ try{
         wordCount[lower]=(wordCount[lower] || 0) + 1
     })
 
+    const showTopWords =(number=5)=>{
+        const entries=Object.entries(wordCount)
+        // console.log(entries);
+        const top=entries.sort((a,b)=>b[1]-a[1]).slice(0,number)
+
+        if(top.length ===0){
+            console.log(chalk.red("No word founded in the file"));
+            return
+        } 
+
+        console.log(chalk.green(`\n Top ${number} words :`));
+        top.forEach(([word,count],index)=>{
+            console.log(`${index+1}. ${word} = ${count}`);
+        })
+        
+    }
+
+
     // Pre-calculate matrics
-    const matrics={
-        char: content.length,
-        char_ns: content.replace(/s/g,"").length,
+    const metrics={
+        chars: content.length,
+        charsNoSpace: content.replace(/\s/g,"").length,
         totalWords: words.length,
-        line:content.split('\n').length,
-        sentences:content.split(/[.!?]+/).filter(Boolean).length
+        lines:content.split('\n').length,
+        sentence:content.split(/[.!?]+/).filter(Boolean).length
     }
 
     //Handle flags
     switch(flag?.toLowerCase()){
         case undefined:
-            console.log("Word Count :",wordCount);
-            console.log("\nTotal words :",matrics.totalWords);
-            break;    
+            console.log(chalk.blue("=== File Statistics ==="));
+            console.log(`Words: ${metrics.totalWords}`);
+            console.log(`Characters: ${metrics.chars}`);
+            console.log(`Lines: ${metrics.lines}`);
+            console.log(`Sentences: ${metrics.sentence}`);
+            console.log(chalk.blue("\n=== Word Frequency ==="));
+            console.log(wordCount);
+            break;   
         case '--total':
-            console.log(`Total words : ${matrics.totalWords}`);
+            console.log(`Total words : ${metrics.totalWords}`);
             break;
         case "--chars":
-            console.log(`Total chars : ${matrics.char}`);
+            console.log(`Total chars : ${metrics.chars}`);
             break;
         case "--chars-ns":
-            console.log(`Total chars with no space:${matrics.char_ns}`);
-             break;       
+            console.log(`Total chars with no space:${metrics.charsNoSpace}`);
+             break;
+        case "--top":
+            const topNumber = value ? parseInt(value,10) : 5
+            if(isNaN(topNumber) || topNumber<1)
+            {
+                console.error(chalk.red(`Error: Invalid number or write positive number`))
+                process.exit(1)    
+            }else{
+                showTopWords(topNumber)
+            }   
+             break;
+                
         case '--count':
              if(!value){
                 console.error("Error: Provide a word to count");
@@ -89,11 +130,11 @@ try{
              const searchWord=wordCount[value.toLowerCase()]||0
              console.log(`${value}:${searchWord}`);
              break;                   
-         case '--line':
-            console.log(`Total Lines: ${matrics.line}`);
+         case '--lines':
+            console.log(`Total Lines: ${metrics.lines}`);
             break;
          case '--sentences':
-            console.log(`Total Sentences:${matrics.sentences}`);
+            console.log(`Total Sentences:${metrics.sentences}`);
             break;
         default:
             console.error(`Error: Unknown flag ${flag}`);
